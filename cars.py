@@ -3,13 +3,12 @@ from flask import Flask, render_template, request, url_for, redirect
 
 app = Flask(__name__)
 
-global appType 
 appType = 'Monolith'
 
 database = SqliteDatabase('carsweb.db')
 
 class BaseModel(Model):
-     class Meta:
+    class Meta:
         database = database
 
 class TBCars(BaseModel):
@@ -30,27 +29,14 @@ def indeks():
 def createcar():
     return render_template('createcar.html', appType=appType)
 
-@app.route('/createcarsave',methods=['GET','POST'])
+@app.route('/createcarsave', methods=['POST'])
 def createcarsave():
-    fName = request.form['carName']
-    fBrand = request.form['carBrand']
-    fModel = request.form['carModel']
-    fPrice = request.form['carPrice']
-
-    viewData = {
-        "name" : fName,
-        "brand" : fBrand,
-        "model" : fModel,
-        "price" : fPrice 
-    }
-
-    #simpan di DB
-    car_simpan = TBCars.create(
-        carname = fName,
-        carbrand = fBrand,
-        carmodel = fModel,
-        carprice = fPrice
-        )
+    TBCars.create(
+        carname=request.form['carName'],
+        carbrand=request.form['carBrand'],
+        carmodel=request.form['carModel'],
+        carprice=request.form['carPrice']
+    )
     return redirect(url_for('readcar'))
 
 @app.route('/readcar')
@@ -58,36 +44,63 @@ def readcar():
     rows = TBCars.select()
     return render_template('readcar.html', rows=rows, appType=appType)
 
-@app.route('/updatecar')
+# ================= UPDATE =================
+
+@app.route('/updatecar', methods=['GET', 'POST'])
 def updatecar():
-    return render_template('updatecar.html', appType=appType)
+    car = None
+    if request.method == 'POST':
+        car = TBCars.get_or_none(TBCars.carname == request.form['carName'])
+    return render_template('updatecar.html', car=car, appType=appType)
+
+@app.route('/updatecarsave', methods=['POST'])
+def updatecarsave():
+    TBCars.update(
+        carbrand=request.form['carBrand'],
+        carmodel=request.form['carModel'],
+        carprice=request.form['carPrice']
+    ).where(
+        TBCars.carname == request.form['carName']
+    ).execute()
+
+    return redirect(url_for('readcar'))
+
+# ================= DELETE =================
 
 @app.route('/deletecar')
 def deletecar():
     return render_template('deletecar.html', appType=appType)
 
-@app.route('/deletecarsave', methods=['GET','POST'])
+@app.route('/deletecarsave', methods=['POST'])
 def deletecarsave():
-    fName = request.form['carName']
-    car_delete = TBCars.delete().where(TBCars.carname==fName)
-    car_delete.execute()
+    TBCars.delete().where(
+        TBCars.carname == request.form['carName']
+    ).execute()
+
     return redirect(url_for('readcar'))
 
-@app.route('/searchcar')
+# ================= SEARCH =================
+
+@app.route('/searchcar', methods=['GET', 'POST'])
 def searchcar():
-    return render_template('searchcar.html', appType=appType)
+    rows = None
+    if request.method == 'POST':
+        keyword = request.form['keyword']
+        rows = TBCars.select().where(
+            (TBCars.carname.contains(keyword)) |
+            (TBCars.carbrand.contains(keyword)) |
+            (TBCars.carmodel.contains(keyword))
+        )
+    return render_template('searchcar.html', rows=rows, appType=appType)
 
 @app.route('/help')
 def help():
     return "ini halaman Helps"
 
-
 if __name__ == '__main__':
     create_tables()
     app.run(
-        port =5010,
         host='0.0.0.0',
-        debug = True
-        )
-
-
+        port=5010,
+        debug=True
+    )

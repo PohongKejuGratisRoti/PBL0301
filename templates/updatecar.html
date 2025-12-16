@@ -1,29 +1,73 @@
 {% include 'header.html' %}
-  <body>
-  <div class="container-fluid">
-        <div class="row">
-            <div class="col-md-12">
-                <h1>{{appType}} | Car Project</h1>
-                <h3>Demo:
-                        <a href="{{url_for('createcar')}}">Create</a>
-                        /
-                        <a href="{{url_for('readcar')}}">Read</a>
-                        /
-                        <a href="{{url_for('updatecar')}}">Update</a>
-                        /
-                        <a href="{{url_for('deletecar')}}">Delete</a>
-                        /
-                        <a href="{{url_for('searchcar')}}">Search</a>
-                </h3> 
-            </div>
+<body>
+<div class="container-fluid">
+
+    <div class="row">
+        <div class="col-md-12">
+            <h1>{{ appType }} | Car Project</h1>
+            <h3>
+                <a href="{{ url_for('createcar') }}">Create</a> /
+                <a href="{{ url_for('readcar') }}">Read</a> /
+                <a href="{{ url_for('updatecar') }}">Update</a> /
+                <a href="{{ url_for('deletecar') }}">Delete</a> /
+                <a href="{{ url_for('searchcar') }}">Search</a>
+            </h3>
         </div>
-        <div class="row">
-            <div class="col-md-12">
-                <h4>Update Car Data</h4>
-                <p>Silahkan diteruskan ... </p>
-            </div>
-            
+    </div>
+
+    <!-- FORM CARI DATA -->
+    <div class="row">
+        <div class="col-md-12">
+            <h4>Cari Mobil</h4>
+            <form method="post">
+                <div class="form-group">
+                    <input type="text" name="carName" class="form-control"
+                           placeholder="Masukkan nama mobil">
+                </div>
+                <br>
+                <button type="submit" class="btn btn-info">Cari</button>
+            </form>
         </div>
-  </div>
-  </body>
+    </div>
+
+    <!-- FORM UPDATE -->
+    {% if car %}
+    <div class="row">
+        <div class="col-md-12">
+            <h4>Update Car Data</h4>
+            <form method="post" action="{{ url_for('updatecarsave') }}">
+
+                <div class="form-group">
+                    <label>Nama Mobil</label>
+                    <input type="text" name="carName" class="form-control"
+                           value="{{ car.carname }}" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Brand</label>
+                    <input type="text" name="carBrand" class="form-control"
+                           value="{{ car.carbrand }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Model</label>
+                    <input type="text" name="carModel" class="form-control"
+                           value="{{ car.carmodel }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Harga</label>
+                    <input type="text" name="carPrice" class="form-control"
+                           value="{{ car.carprice }}">
+                </div>
+
+                <br>
+                <button type="submit" class="btn btn-warning">Update</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+</body>
 {% include 'footer.html' %}

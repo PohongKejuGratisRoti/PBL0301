@@ -1,45 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
+<head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>{{appType}} | Car Project</title>
-
-    <meta name="description" content="Example Monolith">
-    <meta name="author" content="@hepidad">
+    <title>{{ appType }} | Car Project</title>
 
     <link href="../static/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
 
-  </head>
-  <body>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>Monolith | Car Project</h1>
+            <h3>
+                <a href="{{ url_for('createcar') }}">Create</a> /
+                <a href="{{ url_for('readcar') }}">Read</a> /
+                <a href="{{ url_for('updatecar') }}">Update</a> /
+                <a href="{{ url_for('deletecar') }}">Delete</a> /
+                <a href="{{ url_for('searchcar') }}">Search</a>
+            </h3>
+        </div>
+    </div>
 
-  <div class="container-fluid">
-        <div class="row">
-            <div class="col-md-12">
-                <h1>Monolith | Car Project</h1>
-                <h3>Demo:
-                        <a href="{{url_for('createcar')}}">Create</a>
-                        /
-                        <a href="{{url_for('readcar')}}">Read</a>
-                        /
-                        <a href="{{url_for('updatecar')}}">Update</a>
-                        /
-                        <a href="{{url_for('deletecar')}}">Delete</a>
-                        /
-                        <a href="{{url_for('searchcar')}}">Search</a>
-                </h3> 
-            </div>
+    <div class="row">
+        <div class="col-md-12">
+            <h4>Search Car Data</h4>
+
+            <form method="post">
+                <div class="form-group">
+                    <input type="text" name="keyword" class="form-control"
+                           placeholder="Masukkan nama / brand / model mobil">
+                </div>
+                <br>
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
         </div>
-        <div class="row">
-            <div class="col-md-12">
-                <h4>Search Car Data</h4>
-                <p>Silahkan diteruskan ... </p>
-            </div>
-            
+    </div>
+
+    {% if rows %}
+    <div class="row">
+        <div class="col-md-12">
+            <h4>Hasil Pencarian</h4>
+            <table class="table table-bordered">
+                <tr>
+                    <th>Nama</th>
+                    <th>Brand</th>
+                    <th>Model</th>
+                    <th>Harga</th>
+                </tr>
+                {% for r in rows %}
+                <tr>
+                    <td>{{ r.carname }}</td>
+                    <td>{{ r.carbrand }}</td>
+                    <td>{{ r.carmodel }}</td>
+                    <td>{{ r.carprice }}</td>
+                </tr>
+                {% endfor %}
+            </table>
         </div>
-  </div>
-    <script src="../static/js/bootstrap.min.js"></script>
-  </body>
+    </div>
+    {% endif %}
+
+</div>
+
+<script src="../static/js/bootstrap.min.js"></script>
+</body>
 </html>
